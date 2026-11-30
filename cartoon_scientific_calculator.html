@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shinchan Style Scientific Calculator</title>
+<style>
+:root{--ink:#29233b;--pink:#ff7da8;--yellow:#ffe36e;--blue:#8eddf2;--cream:#fff9e9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 15%,#fff 0 3px,transparent 4px),linear-gradient(135deg,#ffe6ef,#fff5cf 55%,#dff7ff);background-size:32px 32px,auto;display:flex;align-items:center;justify-content:center;padding:28px 16px;overflow-x:hidden}
+.page{width:min(100%,980px);position:relative}
+h1{text-align:center;margin:0 0 6px;font-size:clamp(25px,5vw,40px);letter-spacing:-1px;text-shadow:2px 3px 0 white}
+.subtitle{text-align:center;margin:0 0 22px;font-weight:700;color:#766b85}
+.layout{display:grid;grid-template-columns:1fr minmax(290px,430px) 1fr;gap:20px;align-items:center}
+.side{display:flex;flex-direction:column;align-items:center;gap:15px}
+.note{background:white;border:3px solid var(--ink);border-radius:18px;padding:12px 15px;font-weight:800;box-shadow:4px 5px 0 var(--ink);transform:rotate(-3deg);text-align:center;max-width:170px}
+.note.yellow{background:var(--yellow);transform:rotate(3deg)}
+.doodle{width:150px;height:175px;position:relative;filter:drop-shadow(4px 5px 0 rgba(41,35,59,.15))}
+.head{position:absolute;width:116px;height:106px;left:17px;top:20px;background:#ffd2ad;border:4px solid var(--ink);border-radius:46% 48% 42% 45%;z-index:2}
+.hair{position:absolute;top:8px;left:18px;width:112px;height:48px;background:#29233b;border:4px solid var(--ink);border-radius:55% 45% 18% 22%;z-index:3;clip-path:polygon(0 0,100% 0,94% 70%,78% 54%,68% 100%,51% 62%,36% 100%,23% 58%,5% 83%)}
+.eye{position:absolute;top:58px;width:8px;height:12px;background:var(--ink);border-radius:50%;z-index:4}
+.eye.l{left:48px}.eye.r{left:91px}
+.cheek{position:absolute;top:78px;width:17px;height:9px;background:#ff8f9f;border-radius:50%;z-index:4}
+.cheek.l{left:31px}.cheek.r{right:14px}
+.mouth{position:absolute;left:66px;top:82px;width:19px;height:10px;border-bottom:3px solid var(--ink);border-radius:50%;z-index:4}
+.body{position:absolute;left:28px;top:115px;width:94px;height:57px;background:#ef4c55;border:4px solid var(--ink);border-radius:25px 25px 12px 12px}
+.body:after{content:"";position:absolute;left:25px;top:7px;width:34px;height:23px;border-radius:50%;background:#ffe36e}
+.calc{background:#fffdf8;border:4px solid var(--ink);border-radius:28px;padding:18px;box-shadow:9px 10px 0 var(--ink);position:relative}
+.calc:before{content:"";position:absolute;inset:7px;border:2px dashed #f5a8bd;border-radius:20px;pointer-events:none}
+.topline{display:flex;justify-content:space-between;align-items:center;margin:3px 5px 12px;font-size:12px;font-weight:900;letter-spacing:1px;color:#8c7896}
+.screen{background:#d9f1dc;border:3px solid var(--ink);border-radius:15px;padding:12px 14px;min-height:88px;margin-bottom:13px;box-shadow:inset 0 3px 7px #a4c9a7;position:relative;z-index:1}
+#expression{min-height:23px;text-align:right;font-size:17px;overflow-wrap:anywhere;color:#617866}
+#display{font-size:clamp(28px,6vw,38px);font-weight:900;text-align:right;overflow-wrap:anywhere;min-height:42px}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;position:relative;z-index:1}
+.mode{border:2px solid var(--ink);background:var(--yellow);border-radius:9px;padding:6px 11px;font-weight:900;cursor:pointer}
+.hint{font-size:11px;color:#887b91;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:relative;z-index:1}
+button.key{border:2.5px solid var(--ink);border-radius:12px;min-height:52px;background:white;color:var(--ink);font-size:17px;font-weight:900;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s}
+button.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.key.fn{background:#dff6ff}.key.op{background:#ffe6a3}.key.clear{background:#ffb4c8}.key.equal{background:#8de0ad;grid-row:span 2;font-size:25px}.key.zero{grid-column:span 2}
+.footer{text-align:center;margin-top:17px;font-size:12px;font-weight:700;color:#81758e}
+.star{position:absolute;color:#f0ad2d;font-size:25px;animation:float 3s ease-in-out infinite}
+.star.s1{left:4%;top:13%}.star.s2{right:5%;top:24%;animation-delay:.7s}.star.s3{left:10%;bottom:8%;animation-delay:1.3s}
+@keyframes float{50%{transform:translateY(-9px) rotate(15deg)}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:none}.calc{width:min(100%,430px);margin:auto}.page{max-width:470px}}
+@media(max-width:360px){.calc{padding:12px}.keys{gap:6px}button.key{min-height:47px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="page">
+ <span class="star s1">✦</span><span class="star s2">★</span><span class="star s3">✧</span>
+ <h1>เครื่องคิดเลขวิทยาศาสตร์</h1>
+ <p class="subtitle">คิดเลขสนุก ๆ ไปกับแก๊งเด็กจอมป่วน!</p>
+ <div class="layout">
+  <aside class="side">
+   <div class="doodle" aria-label="การ์ตูนเด็กน้อยต้นฉบับ"><div class="hair"></div><div class="head"></div><i class="eye l"></i><i class="eye r"></i><i class="cheek l"></i><i class="cheek r"></i><i class="mouth"></i><div class="body"></div></div>
+   <div class="note">วันนี้ก็ต้อง<br>เก่งคณิตสิ! ✨</div>
+  </aside>
+  <main class="calc">
+   <div class="topline"><span>★ FUN MATH ★</span><span>SCIENTIFIC CALC</span></div>
+   <div class="screen"><div id="expression"></div><div id="display" aria-live="polite">0</div></div>
+   <div class="controls"><button class="mode" id="angle">DEG</button><span class="hint">กด = เพื่อคำนวณ</span></div>
+   <div class="keys" id="keys">
+    <button class="key clear" data-action="clear">AC</button><button class="key clear" data-action="delete">DEL</button><button class="key fn" data-value="(">(</button><button class="key fn" data-value=")">)</button><button class="key op" data-value="÷">÷</button>
+    <button class="key fn" data-value="sin(">sin</button><button class="key fn" data-value="cos(">cos</button><button class="key fn" data-value="tan(">tan</button><button class="key fn" data-value="sqrt(">√</button><button class="key op" data-value="×">×</button>
+    <button class="key fn" data-value="log(">log</button><button class="key fn" data-value="ln(">ln</button><button class="key fn" data-value="π">π</button><button class="key fn" data-value="^">xʸ</button><button class="key op" data-value="−">−</button>
+    <button class="key" data-value="7">7</button><button class="key" data-value="8">8</button><button class="key" data-value="9">9</button><button class="key fn" data-value="!">x!</button><button class="key op" data-value="+">+</button>
+    <button class="key" data-value="4">4</button><button class="key" data-value="5">5</button><button class="key" data-value="6">6</button><button class="key fn" data-value="e">e</button><button class="key equal" data-action="equals">=</button>
+    <button class="key" data-value="1">1</button><button class="key" data-value="2">2</button><button class="key" data-value="3">3</button><button class="key fn" data-value="%">%</button>
+    <button class="key zero" data-value="0">0</button><button class="key" data-value=".">.</button><button class="key fn" data-value="Ans">Ans</button><button class="key fn" data-action="sign">±</button>
+   </div>
+  </main>
+  <aside class="side">
+   <div class="note yellow">เย้! คำตอบ<br>ออกแล้ว 🎉</div>
+   <div class="doodle" style="transform:scaleX(-1) rotate(-5deg)"><div class="hair"></div><div class="head"></div><i class="eye l"></i><i class="eye r"></i><i class="cheek l"></i><i class="cheek r"></i><i class="mouth"></i><div class="body" style="background:#56b9e8"></div></div>
+  </aside>
+ </div>
+ <div class="footer">ทำงานได้ทั้งมือถือและคอมพิวเตอร์ • ไฟล์ HTML เดียว ใช้งานออฟไลน์ได้</div>
+</div>
+<script>
+const display=document.getElementById('display'), expression=document.getElementById('expression');
+let expr='', answer=0, degrees=true;
+function paint(){expression.textContent=expr;display.textContent=expr||'0'}
+function add(v){expr+=v;paint()}
+function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error('แฟกทอเรียลรองรับจำนวนเต็ม 0–170');let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function tokenize(s){
+ s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi');
+ const re=/\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:([eE][+-]?\d+))?|([A-Za-z]+)|(.))/gy, out=[];let m;
+ while((m=re.exec(s))!==null){if(m[1]!==undefined)out.push({t:'num',v:Number(m[1]+(m[2]||''))});else if(m[3])out.push({t:'id',v:m[3]});else if(m[4])out.push({t:m[4],v:m[4]});}
+ return out;
+}
+function evaluate(source){
+ const ts=tokenize(source);let p=0;
+ const peek=()=>ts[p], take=()=>ts[p++];
+ function primary(){
+  let t=take();if(!t)throw Error('นิพจน์ไม่สมบูรณ์');
+  if(t.t==='num')return t.v;
+  if(t.t==='+'||t.t==='-')return (t.t==='-'?-1:1)*primary();
+  if(t.t==='('){let v=addExpr();if(!peek()||take().t!==')')throw Error('วงเล็บไม่ครบ');return v}
+  if(t.t==='id'){
+   if(t.v==='pi')return Math.PI;if(t.v==='e')return Math.E;if(t.v==='Ans')return answer;
+   if(['sin','cos','tan','sqrt','log','ln','abs'].includes(t.v)){
+    if(!peek()||take().t!=='(')throw Error('ฟังก์ชันต้องมีวงเล็บ');
+    let x=addExpr();if(!peek()||take().t!==')')throw Error('วงเล็บไม่ครบ');
+    if(t.v==='sin')return Math.sin(degrees?x*Math.PI/180:x);
+    if(t.v==='cos')return Math.cos(degrees?x*Math.PI/180:x);
+    if(t.v==='tan')return Math.tan(degrees?x*Math.PI/180:x);
+    if(t.v==='sqrt')return Math.sqrt(x);if(t.v==='log')return Math.log10(x);if(t.v==='ln')return Math.log(x);return Math.abs(x);
+   }
+  }
+  throw Error('รูปแบบไม่ถูกต้อง');
+ }
+ function postfix(){let v=primary();while(peek()&&(peek().t==='!'||peek().t==='%')){let op=take().t;v=op==='!'?factorial(v):v/100}return v}
+ function power(){let v=postfix();if(peek()&&peek().t==='^'){take();v=Math.pow(v,power())}return v}
+ function mul(){let v=power();while(peek()&&['*','/'].includes(peek().t)){let op=take().t,r=power();v=op==='*'?v*r:v/r}return v}
+ function addExpr(){let v=mul();while(peek()&&['+','-'].includes(peek().t)){let op=take().t,r=mul();v=op==='+'?v+r:v-r}return v}
+ let result=addExpr();if(p!==ts.length)throw Error('ตรวจสอบเครื่องหมายและวงเล็บ');if(!Number.isFinite(result))throw Error('ไม่สามารถคำนวณค่านี้ได้');return result;
+}
+function calc(){try{if(!expr)return;let v=evaluate(expr);answer=v;expression.textContent=expr+' =';display.textContent=Number(v.toPrecision(12)).toString();expr=String(Number(v.toPrecision(12)))}catch(e){display.textContent=e.message||'Error'}}
+document.getElementById('keys').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let a=b.dataset.action,v=b.dataset.value;if(a==='clear'){expr='';paint()}else if(a==='delete'){expr=expr.slice(0,-1);paint()}else if(a==='equals')calc();else if(a==='sign'){expr=expr?'-('+expr+')':'-';paint()}else if(v)add(v)});
+document.getElementById('angle').addEventListener('click',e=>{degrees=!degrees;e.target.textContent=degrees?'DEG':'RAD'});
+document.addEventListener('keydown',e=>{if(/^[0-9.]$/.test(e.key))add(e.key);else if(['+','-','*','/','(',')','%','^'].includes(e.key))add(e.key==='*'?'×':e.key==='/'?'÷':e.key);else if(e.key==='Enter'||e.key==='='){e.preventDefault();calc()}else if(e.key==='Backspace'){expr=expr.slice(0,-1);paint()}else if(e.key==='Escape'){expr='';paint()}});
+</script>
+</body>
+</html>
